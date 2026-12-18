@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Praneeti</title>
+<meta name="claude:search" content="A soft romantic slideshow for Praneeti from Nagesh, with love notes, a heart-catching game, a yes or no question, and a fireworks celebration. Dark plum background with pink and gold accents.">
+<style>
+:root {
+  color-scheme: dark;
+  --plum: #2b0f2e;
+  --cream: #fff4e8;
+  --pink: #ff4f8b;
+  --gold: #ffc247;
+  --mint: #62e6b8;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--plum);
+  color: var(--cream);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  overflow-x: hidden;
+}
+.slide {
+  display: none;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 48px 24px 120px;
+  text-align: center;
+}
+.slide.active { display: flex; animation: appear 0.6s ease; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+h1, h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.08;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: clamp(2.8rem, 10vw, 5rem); }
+h2 { font-size: clamp(2rem, 6vw, 3rem); }
+p { font-size: 1.15rem; line-height: 1.65; margin: 0 0 1em; max-width: 34em; }
+.soft { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-style: italic; }
+.heart {
+  font-size: clamp(5rem, 22vw, 9rem);
+  line-height: 1;
+  color: var(--pink);
+  animation: beat 1.6s ease-in-out infinite;
+}
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.12); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+}
+.reasons { list-style: none; padding: 0; margin: 0 0 1em; width: 100%; text-align: left; }
+.reasons li {
+  font-size: 1.15rem;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 244, 232, 0.2);
+}
+.reasons li:first-child { border-top: 1px solid rgba(255, 244, 232, 0.2); }
+.btn {
+  font: inherit;
+  font-size: 1rem;
+  background: var(--pink);
+  color: var(--cream);
+  border: none;
+  border-radius: 4px;
+  padding: 14px 28px;
+  margin: 8px;
+  cursor: pointer;
+}
+.btn:hover { background: #ff3b7d; }
+.btn.big { font-size: 1.3rem; padding: 16px 40px; }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--cream); }
+.btn:focus-visible, .nav-btn:focus-visible, .dot:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.answers { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.shake { animation: shake 0.4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+#qMsg { min-height: 2.5em; font-size: 1.3rem; color: var(--gold); }
+.controls {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 40px;
+  background: rgba(43, 15, 46, 0.9);
+  box-shadow: 0 0 0 1px rgba(255, 244, 232, 0.15);
+}
+.nav-btn {
+  font: inherit;
+  background: none;
+  color: var(--cream);
+  border: 2px solid var(--cream);
+  border-radius: 30px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.dots { display: flex; gap: 8px; }
+.dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--cream);
+  opacity: 0.35;
+  cursor: pointer;
+}
+.dot.on { background: var(--gold); opacity: 1; }
+.bg-heart {
+  position: fixed;
+  bottom: -40px;
+  z-index: 0;
+  opacity: 0.35;
+  font-size: 1.4rem;
+  pointer-events: none;
+  animation: rise linear forwards;
+}
+@keyframes rise { to { transform: translateY(-110vh); opacity: 0; } }
+.hud { display: flex; gap: 32px; justify-content: center; margin-bottom: 8px; }
+.hud span { font-size: 1rem; }
+.hud strong {
+  display: block;
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 1.8rem;
+}
+#game {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 280px;
+  margin: 8px auto 16px;
+  border: 2px solid rgba(255, 244, 232, 0.25);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.falling {
+  position: absolute;
+  top: -44px;
+  font-size: 2rem;
+  cursor: pointer;
+  user-select: none;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(330px); } }
+.pop {
+  position: absolute;
+  top: 120px;
+  color: var(--mint);
+  font-weight: bold;
+  pointer-events: none;
+  animation: pop 0.6s ease forwards;
+}
+@keyframes pop { to { transform: translateY(-40px); opacity: 0; } }
+#gameMsg { min-height: 3em; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="slide active">
+    <h2 id="qTitle">Do you love me? 💞</h2>
+    <div class="answers" id="answers">
+      <button class="btn big" onclick="answerYes()">Yes 💖</button>
+      <button class="btn ghost big" onclick="answerNo()">No</button>
+    </div>
+    <p id="qMsg"></p>
+  </section>
+
+  <section class="slide">
+    <div class="heart" aria-hidden="true">♥</div>
+    <h1>Praneeti</h1>
+    <p class="soft">I made this quietly, just for you.</p>
+    <p>Take your time and look around. ✨</p>
+    <p>I love you very much. 💕</p>
+    <button class="btn" onclick="next()">Begin</button>
+  </section>
+
+  <section class="slide">
+    <h2>Things I love about you 💘</h2>
+    <ul class="reasons">
+      <li>😊 The way your smile arrives before you say a word</li>
+      <li>🤗 How safe and at home I feel when I'm with you</li>
+      <li>🌷 The small things you do that you never think to mention</li>
+      <li>😂 Your laugh, which I would walk across town to hear again</li>
+      <li>💞 Everything you are, on your best days and your hardest ones</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>A promise 🤍</h2>
+    <p>Every ordinary day with you turns into a memory I want to keep. I promise to keep listening, keep showing up, and keep choosing you, especially on the days it's hard. 🥰</p>
+    <p>💌 You never have to earn any of this. You already have all of it.</p>
+  </section>
+
+  <section class="slide">
+    <h2>Catch my hearts 🎮</h2>
+    <p>Tap the falling hearts as fast as you can. You get 20 seconds.</p>
+    <div class="hud">
+      <span>Score<strong id="score">0</strong></span>
+      <span>Time<strong id="time">20</strong></span>
+    </div>
+    <div id="game"></div>
+    <p id="gameMsg">Ready when you are 💕</p>
+    <button class="btn" id="startBtn" onclick="startGame()">Start game</button>
+  </section>
+
+  <section class="slide">
+    <h2>Forever yours 💝</h2>
+    <p>You are my today, my tomorrow, and every version of forever in between. I love you very much. 💌</p>
+    <p>With all my love,<br>your Nagesh 🌹</p>
+    <button class="btn ghost" onclick="show(1)">Start again</button>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Slide controls">
+  <button class="nav-btn" onclick="prev()">Back</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" onclick="next()">Next</button>
+</nav>
+
+<script>
+// Ambient floating hearts (slow and light)
+setInterval(() => {
+  const h = document.createElement("span");
+  h.className = "bg-heart";
+  h.textContent = ["💖", "💕", "✨", "🌸"][Math.floor(Math.random() * 4)];
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.animationDuration = 10 + Math.random() * 8 + "s";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 18500);
+}, 1200);
+
+// Slide navigation
+const slides = document.querySelectorAll(".slide");
+const dotsWrap = document.getElementById("dots");
+let current = 0;
+
+slides.forEach((_, i) => {
+  const d = document.createElement("button");
+  d.className = "dot";
+  d.setAttribute("aria-label", "Go to slide " + (i + 1));
+  d.onclick = () => show(i);
+  dotsWrap.appendChild(d);
+});
+
+function show(i) {
+  stopGame();
+  current = (i + slides.length) % slides.length;
+  slides.forEach((s, idx) => s.classList.toggle("active", idx === current));
+  dotsWrap.querySelectorAll(".dot").forEach((d, idx) => d.classList.toggle("on", idx === current));
+  window.scrollTo(0, 0);
+}
+function next() { show(current + 1); }
+function prev() { show(current - 1); }
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") next();
+  if (e.key === "ArrowLeft") prev();
+});
+
+// Swipe on phones (taps inside the game never change slides)
+let touchStartX = null;
+document.addEventListener("touchstart", e => {
+  touchStartX = e.target.closest("#game") ? null : e.changedTouches[0].clientX;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (dx < -50) next();
+  else if (dx > 50) prev();
+  touchStartX = null;
+});
+
+// Yes / No question
+const qTitle = document.getElementById("qTitle");
+const qMsg = document.getElementById("qMsg");
+const answers = document.getElementById("answers");
+
+function answerNo() {
+  // Ask again: the question stays on screen and the message repeats
+  qMsg.textContent = "Are you serious? 😤";
+  qTitle.textContent = "Do you love me? 💞";
+  qTitle.classList.remove("shake");
+  void qTitle.offsetWidth; // restart the shake animation
+  qTitle.classList.add("shake");
+}
+
+function answerYes() {
+  qTitle.textContent = "Yay! I love you too 💖";
+  qMsg.textContent = "I love you very much, Praneeti. 🥰";
+  answers.style.display = "none";
+  celebrate();
+}
+
+// Fireworks across the whole page
+let fx = null, fxCtx = null, particles = [], burstsLeft = 0, fxLooping = false;
+const fxColors = ["#ff4f8b", "#ffc247", "#62e6b8", "#ffffff", "#b388ff", "#ff8a5c"];
+
+function setupFx() {
+  if (fx) return;
+  fx = document.createElement("canvas");
+  fx.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;";
+  document.body.appendChild(fx);
+  fxCtx = fx.getContext("2d");
+  resizeFx();
+  window.addEventListener("resize", resizeFx);
+}
+function resizeFx() {
+  fx.width = window.innerWidth;
+  fx.height = window.innerHeight;
+}
+
+function launch(x, y) {
+  const base = fxColors[Math.floor(Math.random() * fxColors.length)];
+  for (let i = 0; i < 70; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 5;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 60 + Math.random() * 30,
+      max: 90,
+      size: 1.5 + Math.random() * 2,
+      color: Math.random() < 0.6 ? base : fxColors[Math.floor(Math.random() * fxColors.length)]
+    });
+  }
+}
+
+function celebrate() {
+  setupFx();
+  burstsLeft = 24;
+  const timer = setInterval(() => {
+    if (burstsLeft <= 0) { clearInterval(timer); return; }
+    burstsLeft--;
+    launch(Math.random() * fx.width, Math.random() * fx.height * 0.6 + fx.height * 0.1);
+    if (Math.random() < 0.5) launch(Math.random() * fx.width, fx.height * 0.9);
+  }, 300);
+  if (!fxLooping) {
+    fxLooping = true;
+    requestAnimationFrame(frame);
+  }
+}
+
+function frame() {
+  fxCtx.clearRect(0, 0, fx.width, fx.height);
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) {
+    p.vx *= 0.98;
+    p.vy = p.vy * 0.98 + 0.05;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    fxCtx.globalAlpha = Math.max(p.life / p.max, 0);
+    fxCtx.fillStyle = p.color;
+    fxCtx.beginPath();
+    fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    fxCtx.fill();
+  }
+  fxCtx.globalAlpha = 1;
+  if (particles.length || burstsLeft > 0) {
+    requestAnimationFrame(frame);
+  } else {
+    fxLooping = false;
+  }
+}
+
+// Heart-catching game
+const gameArea = document.getElementById("game");
+const scoreEl = document.getElementById("score");
+const timeEl = document.getElementById("time");
+const gameMsg = document.getElementById("gameMsg");
+const startBtn = document.getElementById("startBtn");
+const gameEmojis = ["💖", "💗", "💕", "💘", "💝", "🌹"];
+let score = 0, timeLeft = 20, playing = false;
+let spawnTimer = null, clockTimer = null;
+
+function startGame() {
+  if (playing) return;
+  playing = true;
+  score = 0;
+  timeLeft = 20;
+  scoreEl.textContent = score;
+  timeEl.textContent = timeLeft;
+  gameMsg.textContent = "Catch them quickly! 💕";
+  startBtn.style.display = "none";
+  spawnTimer = setInterval(spawnHeart, 600);
+  clockTimer = setInterval(() => {
+    timeLeft--;
+    timeEl.textContent = timeLeft;
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+
+function spawnHeart() {
+  const h = document.createElement("span");
+  h.className = "falling";
+  h.textContent = gameEmojis[Math.floor(Math.random() * gameEmojis.length)];
+  h.style.left = Math.random() * 88 + "%";
+  h.style.animationDuration = 2 + Math.random() * 2 + "s";
+  h.addEventListener("pointerdown", () => catchHeart(h));
+  h.addEventListener("animationend", () => h.remove());
+  gameArea.appendChild(h);
+}
+
+function catchHeart(h) {
+  if (!playing) return;
+  score++;
+  scoreEl.textContent = score;
+  const pop = document.createElement("span");
+  pop.className = "pop";
+  pop.textContent = "+1 💞";
+  pop.style.left = h.style.left;
+  gameArea.appendChild(pop);
+  setTimeout(() => pop.remove(), 600);
+  h.remove();
+}
+
+function stopGame() {
+  if (!playing) return;
+  playing = false;
+  clearInterval(spawnTimer);
+  clearInterval(clockTimer);
+  gameArea.querySelectorAll(".falling").forEach(el => el.remove());
+  gameMsg.textContent = "Game paused. Tap start to play again 💕";
+  startBtn.textContent = "Start game";
+  startBtn.style.display = "inline-block";
+}
+
+function endGame() {
+  stopGame();
+  let msg = "Good try! You're still my favourite person 💕";
+  if (score >= 25) msg = "Wow, you're a heart-catching champion 🏆💖";
+  else if (score >= 12) msg = "So good! Almost as lovely as you 🥰";
+  gameMsg.textContent = `Final score: ${score}. ${msg}`;
+  startBtn.textContent = "Play again";
+}
+
+show(0);
+</script>
+</body>
+</html>
